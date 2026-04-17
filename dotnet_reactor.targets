@@ -1,0 +1,68 @@
+<Project>
+  <!--
+    Minimal .NET Reactor v7.5 integration for reproducing a crash with
+    -stringencryption 1 on Mono FullAOT (Android MAUI Release).
+
+    Pattern inspired by Babel's MAUI example (AfterTargets="Compile") and
+    Eziriz's Build Integration Manager guidance ("Protection Timing = After Compile").
+
+    Enable:
+      dotnet publish -c Release -p:DotNetReactorEnabled=true \
+          -p:DotNetReactorCmd=/path/to/dotNET_Reactor.Console \
+          -p:AndroidPackageFormats=apk
+  -->
+  <PropertyGroup>
+    <DotNetReactorEnabled Condition="'$(DotNetReactorEnabled)' == ''">false</DotNetReactorEnabled>
+    <DotNetReactorCmd Condition="'$(DotNetReactorCmd)' == ''">dotNET_Reactor.Console</DotNetReactorCmd>
+
+    <!-- Only obfuscate our own assembly in Release -->
+    <_ReactorShouldRun
+      Condition="'$(DotNetReactorEnabled)' == 'true' AND '$(AssemblyName)' == 'ReactorRepro' AND '$(Configuration)' == 'Release'">true</_ReactorShouldRun>
+  </PropertyGroup>
+
+  <Target Name="_RunDotNetReactor"
+          AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(_ReactorShouldRun)' == 'true'"
+          Inputs="$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)"
+          Outputs="$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName).reactor.stamp">
+
+    <ItemGroup>
+      <_ReactorSearchDirs Include="$(ProjectDir)$(OutputPath)" />
+      <_ReactorSearchDirsRaw Include="@(ReferencePathWithRefAssemblies->'%(RootDir)%(Directory)')"
+                             Condition="'%(Extension)' == '.dll'" />
+      <_ReactorSearchDirs Include="@(_ReactorSearchDirsRaw->Distinct())" />
+    </ItemGroup>
+
+    <Message Text="[.NET Reactor] Obfuscating $(TargetFileName) with @(_ReactorSearchDirs->Count()) search dirs"
+             Importance="high" />
+
+    <!--
+      Key flags:
+        -stringencryption 1 : enable string encryption (THE FEATURE THAT TRIGGERS THE BUG)
+        -obfuscation 1      : symbol renaming (non-public types only)
+        -obfuscate_public_types 0 : preserve public APIs
+        -mono 1             : Android MAUI targets Mono runtime (FullAOT on Android)
+        -control_flow 0     : also breaks Java peer creation — keep disabled
+        -suppressildasm 0   : breaks Mono AOT attribute resolution — keep disabled
+        -exclude_enums 1    : preserve enum names
+        -mapping_file 1     : deobfuscation map
+        -incremental_obfuscation 1 : consistent renames
+        -licensed           : fail with 101 if not licensed
+    -->
+    <Exec Command="&quot;$(DotNetReactorCmd)&quot; -licensed -file &quot;$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)&quot; -targetfile &quot;$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)&quot; @(_ReactorSearchDirs->'-searchdir &quot;%(Identity)&quot;', ' ') -mono 1 -stringencryption 1 -obfuscation 1 -obfuscate_public_types 0 -control_flow 0 -antitamp 0 -suppressildasm 0 -resourceencryption 0 -necrobit 0 -hide_calls 0 -virtualization 0 -nativeexe 0 -exclude_enums 1 -mapping_file 1 -compression 0 -invalid_metadata 0 -embed 0 -merge 0 -incremental_obfuscation 1"
+          ConsoleToMSBuild="true"
+          StandardOutputImportance="high"
+          StandardErrorImportance="high"
+          ContinueOnError="false" />
+
+    <Copy SourceFiles="$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName)"
+          DestinationFiles="$(ProjectDir)$(OutputPath)$(TargetFileName)"
+          SkipUnchangedFiles="false" />
+
+    <Touch Files="$(ProjectDir)$(IntermediateOutputPath)$(TargetFileName).reactor.stamp"
+           AlwaysCreate="true" />
+
+    <Message Text="[.NET Reactor] $(TargetFileName) obfuscated successfully"
+             Importance="high" />
+  </Target>
+</Project>

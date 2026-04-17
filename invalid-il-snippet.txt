@@ -1,0 +1,72 @@
+  .method private hidebysig static void  NFGICIGBCDHEMDLDMPEHJFBHIIBJAOMNAFKP([System.Runtime]System.IO.Stream ' ') cil managed noinlining
+  {
+    // Code size       10477 (0x28ed)
+    .maxstack  6
+    .locals init (int32 V_0,
+             int32 V_1,
+             int32 V_2,
+             int32 V_3,
+             int32 V_4,
+             uint8[] V_5,
+             int32 V_6,
+             int32 V_7,
+             uint8[] V_8,
+             uint8[] V_9,
+             int32 V_10,
+             uint8[] V_11,
+             int32 V_12,
+             [System.Runtime]System.IO.BinaryReader V_13)
+    IL_0000:  ldc.i4     0x2
+    IL_0005:  stloc      V_7
+    IL_0009:  ldloc      V_7
+    IL_000d:  switch     ( 
+                          IL_0031,
+                          IL_0032,
+                          IL_28cb)
+    IL_001e:  ldloc      V_7
+    IL_0022:  ldc.i4     0x3de
+    IL_0027:  beq        IL_0009
+
+    IL_002c:  br         IL_0032
+
+    IL_0031:  ret
+
+    IL_0032:  nop
+    .try
+    {
+      IL_0033:  ldloc.s    V_13
+      IL_0035:  callvirt   instance [System.Runtime]System.IO.Stream [System.Runtime]System.IO.BinaryReader::get_BaseStream()
+      IL_003a:  ldc.i4.0
+      IL_003b:  conv.i8
+      IL_003c:  callvirt   instance void [System.Runtime]System.IO.Stream::set_Position(int64)
+      IL_0041:  ldc.i4     0xcf
+      IL_0046:  br         IL_005d
+
+      IL_004b:  br         IL_0059
+
+      IL_0050:  ldc.i4     0x0
+      IL_0055:  stloc      V_6
+      IL_0059:  ldloc      V_6
+      IL_005d:  switch     ( 
+                            IL_1f7b,
+                            IL_20d2,
+                            IL_18b9,
+                            IL_0a68,
+                            IL_1dad,
+                            IL_10fa,
+                            IL_1b72,
+                            IL_0514,
+                            IL_0934,
+                            IL_04c3,
+                            IL_1902,
+                            IL_097e,
+                            IL_0e17,
+                            IL_1034,
+                            IL_13d5,
+                            IL_18e9,
+                            IL_0a99,
+                            IL_0e87,
+                            IL_0d9e,
+                            IL_11d4,
+                            IL_16a9,
+                            IL_0ec9,
